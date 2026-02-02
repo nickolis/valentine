@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Valentine?</title>
+
+  <style>
+    :root{
+      --bg1:#ffedf3;
+      --bg2:#ffe3ee;
+      --card:#ffffffcc;
+      --text:#1f1f1f;
+      --muted:#555;
+      --yes:#ff3b7a;
+      --yes2:#ff5f93;
+      --shadow: 0 20px 60px rgba(0,0,0,.12);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      background:
+        radial-gradient(1200px 800px at 20% 10%, var(--bg1), transparent 60%),
+        radial-gradient(1200px 800px at 80% 90%, var(--bg2), transparent 60%),
+        linear-gradient(135deg, #fff 0%, #ffe9f1 45%, #fff 100%);
+      overflow:hidden;
+    }
+
+    /* Floating hearts */
+    .heart{
+      position:absolute;
+      width:14px;height:14px;
+      background:#ff6aa0;
+      transform:rotate(45deg);
+      opacity:.25;
+      animation:floatUp linear infinite;
+      pointer-events:none;
+    }
+    .heart::before,.heart::after{
+      content:"";
+      position:absolute;
+      width:14px;height:14px;
+      background:#ff6aa0;
+      border-radius:50%;
+    }
+    .heart::before{left:-7px}
+    .heart::after{top:-7px}
+    @keyframes floatUp{
+      from{transform:translateY(20vh) rotate(45deg)}
+      to{transform:translateY(-120vh) rotate(45deg)}
+    }
+
+    .card{
+      width:min(720px,92vw);
+      background:var(--card);
+      backdrop-filter:blur(10px);
+      border-radius:28px;
+      padding:34px 28px 30px;
+      box-shadow:var(--shadow);
+      text-align:center;
+    }
+
+    h1{
+      margin:0 0 12px;
+      font-size:clamp(30px,4.5vw,44px);
+    }
+
+    .name{
+      padding:2px 12px;
+      border-radius:999px;
+      background:rgba(255,59,122,.12);
+      color:#b4003d;
+      font-weight:700;
+    }
+
+    p{
+      margin:0 auto 18px;
+      max-width:52ch;
+      color:var(--muted);
+      font-size:clamp(15px,2.2vw,18px);
+      line-height:1.55;
+    }
+
+    .love{
+      margin-top:10px;
+      font-weight:600;
+      color:#b4003d;
+    }
+
+    .stage{
+      margin-top:26px;
+      width:min(640px,92vw);
+      height:170px;
+      position:relative;
+      border-radius:20px;
+      background:rgba(255,255,255,.55);
+      border:1px dashed rgba(255,59,122,.25);
+      overflow:hidden;
+    }
+
+    button{
+      border:0;
+      padding:14px 22px;
+      border-radius:14px;
+      font-size:18px;
+      font-weight:800;
+      cursor:pointer;
+      transition:.15s;
+    }
+
+    #yesBtn{
+      background:linear-gradient(135deg,var(--yes),var(--yes2));
+      color:#fff;
+      box-shadow:0 14px 30px rgba(255,59,122,.28);
+      position:absolute;
+      left:35%;
+      top:50%;
+      transform:translate(-50%,-50%);
+    }
+
+    #noBtn{
+      background:#111;
+      color:#fff;
+      position:absolute;
+      left:70%;
+      top:50%;
+      transform:translate(-50%,-50%);
+      pointer-events:none; /* impossible to click */
+    }
+
+    /* Modal */
+    .modal{
+      position:fixed;
+      inset:0;
+      display:none;
+      place-items:center;
+      background:rgba(0,0,0,.35);
+    }
+    .modal.open{display:grid}
+
+    .modalCard{
+      background:#fff;
+      border-radius:24px;
+      padding:28px 24px;
+      max-width:620px;
+      text-align:center;
+      box-shadow:var(--shadow);
+    }
+
+    .modal h2{
+      font-size:clamp(28px,4vw,40px);
+      margin:0 0 12px;
+    }
+
+    .close{
+      margin-top:12px;
+      background:#f2f2f2;
+      font-weight:800;
+    }
+
+    .confetti{
+      position:fixed;
+      top:-10px;
+      width:10px;height:16px;
+      animation:fall linear forwards;
+    }
+    @keyframes fall{
+      to{transform:translateY(110vh) rotate(720deg)}
+    }
+  </style>
+</head>
+
+<body>
+<div id="hearts"></div>
+
+<main class="card">
+  <h1>Hey <span class="name">Jeselle</span> 💌</h1>
+
+  <p>
+    I have a very serious question…<br>
+    Will you be my Valentine? 💘
+  </p>
+
+  <p class="love">
+    You are the woman of my life, and I love you with all of my heart.
+  </p>
+
+  <div class="stage" id="stage">
+    <button id="yesBtn">Yes 💖</button>
+    <button id="noBtn">No 🙃</button>
+  </div>
+</main>
+
+<div class="modal" id="modal">
+  <div class="modalCard">
+    <h2>YAAAAY 💞</h2>
+    <p>
+      You just made me the happiest man alive.<br>
+      I love you, my Valentine 🥰
+    </p>
+    <button class="close" id="closeBtn">Close</button>
+  </div>
+</div>
+
+<script>
+  /* Hearts */
+  const hearts=document.getElementById("hearts");
+  for(let i=0;i<18;i++){
+    const h=document.createElement("div");
+    h.className="heart";
+    h.style.left=Math.random()*100+"vw";
+    h.style.animationDuration=10+Math.random()*12+"s";
+    h.style.opacity=.15+Math.random()*.25;
+    hearts.appendChild(h);
+  }
+
+  /* Pac-Man No button */
+  const stage=document.getElementById("stage");
+  const noBtn=document.getElementById("noBtn");
+
+  function wrap(v,min,max){
+    const r=max-min;
+    return ((v-min)%r+r)%r+min;
+  }
+
+  function moveNo(x,y){
+    const s=stage.getBoundingClientRect();
+    const b=noBtn.getBoundingClientRect();
+    let cx=b.left-s.left+b.width/2;
+    let cy=b.top-s.top+b.height/2;
+    let dx=cx-x, dy=cy-y;
+    const len=Math.hypot(dx,dy)||1;
+    dx/=len; dy/=len;
+
+    let nx=cx+dx*150;
+    let ny=cy+dy*150;
+
+    const hw=b.width/2, hh=b.height/2;
+    nx=wrap(nx,hw,s.width-hw);
+    ny=wrap(ny,hh,s.height-hh);
+
+    noBtn.style.left=nx+"px";
+    noBtn.style.top=ny+"px";
+  }
+
+  stage.addEventListener("mousemove",e=>{
+    const r=stage.getBoundingClientRect();
+    moveNo(e.clientX-r.left,e.clientY-r.top);
+  });
+
+  stage.addEventListener("touchstart",e=>{
+    const r=stage.getBoundingClientRect();
+    const t=e.touches[0];
+    moveNo(t.clientX-r.left,t.clientY-r.top);
+  });
+
+  /* Yes */
+  const modal=document.getElementById("modal");
+  document.getElementById("yesBtn").onclick=()=>{
+    modal.classList.add("open");
+    for(let i=0;i<80;i++){
+      const c=document.createElement("div");
+      c.className="confetti";
+      c.style.left=Math.random()*100+"vw";
+      c.style.background=`hsl(${Math.random()*360} 90% 60%)`;
+      c.style.animationDuration=2+Math.random()*2+"s";
+      document.body.appendChild(c);
+      c.addEventListener("animationend",()=>c.remove());
+    }
+  };
+
+  document.getElementById("closeBtn").onclick=()=>modal.classList.remove("open");
+</script>
+</body>
+</html>
